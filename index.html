@@ -112,7 +112,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
  <div id="detailBody"></div>
 </div></div>
 <script>
- const $ = id => document.getElementById(id);
+const KEY='stellaj_pro_v1_data';
+const $ = id => document.getElementById(id);
 const customer = $('customer');
 const phone = $('phone');
 const qty = $('qty');
@@ -129,7 +130,6 @@ const rDone = $('rDone');
 const detailTitle = $('detailTitle');
 const detailBody = $('detailBody');
 const detailModal = $('detailModal');
-const KEY='stellaj_pro_v1_data';
 const stages=['Buyurtma qabul qilindi','Lazer','List bukish','Svarka','Kraska','Yig‘ish','Topshirishga tayyor','Yakunlandi'];
 let orders=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
