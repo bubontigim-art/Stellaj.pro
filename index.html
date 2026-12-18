@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b2b">
+<meta name="description" content="STELLAJ PRO — offline ishlab chiqarish nazorati">
+<link rel="manifest" href="manifest.webmanifest">
+<title>STELLAJ PRO</title>
+<style>
+:root{--green:#123b2b;--green2:#1e6045;--bg:#f3f6f4;--card:#fff;--text:#17231d;--muted:#718078;--line:#e2e9e4;--red:#b42318;--amber:#a15c00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.brand{font-size:20px;font-weight:800;letter-spacing:.5px}.sub{font-size:11px;opacity:.75;letter-spacing:1.2px;margin-top:2px}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}.screen{display:none}.screen.active{display:block}
+h2{font-size:20px;margin:10px 0 14px}.muted{color:var(--muted)}.small{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat b{display:block;font-size:27px;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
+button,.btn{border:0;border-radius:11px;background:var(--green2);color:white;padding:11px 14px;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#e8efea;color:var(--green)}button.danger{background:#fff0ef;color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input,select,textarea{width:100%;border:1px solid #d8e1db;border-radius:10px;padding:11px;background:white;font:inherit;color:var(--text);margin-top:5px}
+label{font-size:12px;font-weight:650;color:#526158;display:block;margin:11px 0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list{display:grid;gap:10px}.item{background:white;border:1px solid var(--line);border-radius:14px;padding:13px}
+.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.item h3{margin:0 0 4px;font-size:16px}
+.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#eaf2ec;color:var(--green);white-space:nowrap}
+.pill.warn{background:#fff4df;color:var(--amber)}.pill.red{background:#ffefee;color:var(--red)}
+.progress{height:7px;background:#edf1ee;border-radius:8px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:#278257}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:6}
+nav button{background:transparent;color:#617067;padding:7px 5px;min-width:58px;font-size:11px}nav button.active{color:var(--green);background:#edf4ef}
+nav .ico{display:block;font-size:19px;margin-bottom:2px}
+.empty{text-align:center;padding:30px 15px;color:var(--muted);background:white;border:1px dashed #ccd8d0;border-radius:14px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:10}.modal.show{display:flex}.sheet{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px;max-width:760px;margin:auto}
+.sheethead{display:flex;justify-content:space-between;align-items:center}.sheethead h2{margin:0}
+.stagebuttons{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.stagebuttons button{font-size:12px;padding:10px 5px}
+.notice{background:#edf4ef;color:var(--green);padding:11px;border-radius:10px;font-size:12px;margin:10px 0}
+@media(min-width:650px){.modal{align-items:center}.sheet{border-radius:20px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">STELLAJ PRO</div><div class="sub">ISHLAB CHIQARISH NAZORATI · OFFLINE</div></header>
+<main>
+<section id="home" class="screen active">
+ <h2>Boshqaruv paneli</h2>
+ <div class="grid">
+  <div class="stat"><span>Faol buyurtmalar</span><b id="sActive">0</b></div>
+  <div class="stat"><span>Ishlab chiqarilmoqda</span><b id="sWork">0</b></div>
+  <div class="stat"><span>Topshirishga tayyor</span><b id="sReady">0</b></div>
+  <div class="stat"><span>Muddati o'tgan</span><b id="sLate">0</b></div>
+ </div>
+ <div class="actions"><button onclick="openOrder()">＋ Buyurtma qo'shish</button><button class="secondary" onclick="go('orders')">Buyurtmalarni ko'rish</button></div>
+ <h2>Diqqat talab qiladiganlar</h2><div id="attention" class="list"></div>
+ <div class="notice">Ma'lumotlar shu telefonda saqlanadi. Har kuni “Zaxira nusxa” bo'limidan fayl eksport qilishni unutmang.</div>
+</section>
+<section id="orders" class="screen">
+ <div class="itemtop"><h2>Buyurtmalar</h2><button onclick="openOrder()">＋ Yangi</button></div>
+ <label>Qidirish<input id="search" placeholder="Mijoz yoki buyurtma nomi..." oninput="renderOrders()"></label>
+ <div id="orderList" class="list"></div>
+</section>
+<section id="production" class="screen">
+ <h2>Ishlab chiqarish</h2>
+ <p class="muted small">Buyurtmani tanlab, hozirgi bosqichini yangilang.</p>
+ <div id="productionList" class="list"></div>
+</section>
+<section id="reports" class="screen">
+ <h2>Hisobotlar va zaxira</h2>
+ <div class="grid">
+  <div class="stat"><span>Jami buyurtmalar</span><b id="rTotal">0</b></div>
+  <div class="stat"><span>Yakunlangan</span><b id="rDone">0</b></div>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Ma'lumotlarni himoyalash</h3><p class="small muted">Zaxira faylini telefoningizga saqlang. Yangi telefon yoki brauzerda shu fayl orqali tiklashingiz mumkin.</p>
+  <div class="actions"><button onclick="backup()">Zaxira nusxa olish</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Zaxiradan tiklash</button></div>
+  <input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(event)">
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Ilova haqida</h3><p class="small muted">STELLAJ PRO v1.0 · Bitta qurilma · Offline ma'lumotlar bazasi</p>
+  <p class="small muted">Ilovani bosh ekranga o'rnatish uchun HTTPS manzilda oching va brauzer menyusidan “Add to Home screen / Install app” ni tanlang.</p>
+ </div>
+ <div class="actions"><button class="danger" onclick="clearAll()">Barcha ma'lumotlarni o'chirish</button></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-tab="home" onclick="go('home')"><span class="ico">⌂</span>Bosh sahifa</button>
+ <button data-tab="orders" onclick="go('orders')"><span class="ico">▤</span>Buyurtma</button>
+ <button data-tab="production" onclick="go('production')"><span class="ico">⚙</span>Ishlab chiqarish</button>
+ <button data-tab="reports" onclick="go('reports')"><span class="ico">▥</span>Hisobot</button>
+</nav>
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+ <div class="sheethead"><h2 id="modalTitle">Yangi buyurtma</h2><button class="secondary" onclick="closeModal()">✕</button></div>
+ <form id="orderForm" onsubmit="saveOrder(event)">
+  <input type="hidden" id="editId">
+  <label>Mijoz / korxona *<input id="customer" required placeholder="Masalan: Andijon savdo markazi"></label>
+  <div class="formgrid">
+   <label>Telefon<input id="phone" type="tel" placeholder="+998..."></label>
+   <label>Miqdor (komplekt) *<input id="qty" type="number" min="1" required placeholder="100"></label>
+  </div>
+  <div class="formgrid">
+   <label>Buyurtma sanasi<input id="created" type="date"></label>
+   <label>Topshirish muddati<input id="deadline" type="date"></label>
+  </div>
+  <label>Izoh / mahsulot tavsifi<textarea id="notes" rows="3" placeholder="O'lcham, rang, komplekt tarkibi..."></textarea></label>
+  <button type="submit" style="width:100%;margin-top:8px">Saqlash</button>
+ </form>
+</div></div>
+<div id="detailModal" class="modal" onclick="if(event.target===this)closeDetail()"><div class="sheet">
+ <div class="sheethead"><h2 id="detailTitle">Buyurtma</h2><button class="secondary" onclick="closeDetail()">✕</button></div>
+ <div id="detailBody"></div>
+</div></div>
+<script>
+const KEY='stellaj_pro_v1_data';
+const stages=['Buyurtma qabul qilindi','Lazer','List bukish','Svarka','Kraska','Yig‘ish','Topshirishga tayyor','Yakunlandi'];
+let orders=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(orders));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));renderAll()}
+function openOrder(id){const o=orders.find(x=>x.id===id);document.getElementById('orderForm').reset();document.getElementById('editId').value=o?.id||'';document.getElementById('modalTitle').textContent=o?'Tahrirlash':'Yangi buyurtma';document.getElementById('customer').value=o?.customer||'';document.getElementById('phone').value=o?.phone||'';document.getElementById('qty').value=o?.qty||'';document.getElementById('created').value=o?.created||today();document.getElementById('deadline').value=o?.deadline||'';document.getElementById('notes').value=o?.notes||'';document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function saveOrder(e){e.preventDefault();const id=document.getElementById('editId').value;const old=orders.find(x=>x.id===id);const o={id:id||uid(),customer:customer.value.trim(),phone:phone.value.trim(),qty:+qty.value,created:created.value||today(),deadline:deadline.value,notes:notes.value.trim(),stage:old?.stage||0,createdAt:old?.createdAt||new Date().toISOString()};if(old)Object.assign(old,o);else orders.unshift(o);persist();closeModal()}
+function stageLabel(n){return stages[n]||stages[0]}
+function pct(n){return Math.round(n/(stages.length-1)*100)}
+function card(o,withActions=true){let late=o.deadline&&o.deadline<today()&&o.stage<7;return `<div class="item"><div class="itemtop"><div><h3>${esc(o.customer)}</h3><div class="small muted">${o.qty} komplekt · ${esc(o.phone||'Telefon kiritilmagan')}</div></div><span class="pill ${late?'red':o.stage===7?'':'warn'}">${late?'Muddati o‘tgan':stageLabel(o.stage)}</span></div><div class="progress"><i style="width:${pct(o.stage)}%"></i></div><div class="small muted">Topshirish: ${o.deadline?esc(o.deadline):'Belgilanmagan'} · ${pct(o.stage)}% jarayon</div>${withActions?`<div class="actions"><button class="secondary" onclick="openDetail('${o.id}')">Batafsil / bosqich</button><button class="secondary" onclick="openOrder('${o.id}')">Tahrirlash</button></div>`:''}</div>`}
+function renderOrders(){let q=(document.getElementById('search')?.value||'').toLowerCase();let arr=orders.filter(o=>(o.customer+' '+o.phone+' '+o.notes).toLowerCase().includes(q));document.getElementById('orderList').innerHTML=arr.length?arr.map(o=>card(o)).join(''):'<div class="empty">Hozircha buyurtma yo‘q.<br>“Yangi” tugmasi orqali birinchi buyurtmani kiriting.</div>'}
+function renderProduction(){let arr=orders.filter(o=>o.stage<7);document.getElementById('productionList').innerHTML=arr.length?arr.map(o=>card(o)).join(''):'<div class="empty">Faol ishlab chiqarish buyurtmalari yo‘q.</div>'}
+function renderHome(){let active=orders.filter(o=>o.stage<7),work=orders.filter(o=>o.stage>0&&o.stage<7),ready=orders.filter(o=>o.stage===6),late=orders.filter(o=>o.deadline&&o.deadline<today()&&o.stage<7);sActive.textContent=active.length;sWork.textContent=work.length;sReady.textContent=ready.length;sLate.textContent=late.length;let att=[...late,...ready];attention.innerHTML=att.length?att.map(o=>card(o,false)).join(''):'<div class="empty">Hozircha alohida e'tibor talab qiladigan buyurtma yo‘q.</div>'}
+function renderReports(){rTotal.textContent=orders.length;rDone.textContent=orders.filter(o=>o.stage===7).length}
+function renderAll(){renderHome();renderOrders();renderProduction();renderReports()}
+function openDetail(id){const o=orders.find(x=>x.id===id);if(!o)return;detailTitle.textContent=o.customer;detailBody.innerHTML=`<div class="card"><b>${o.qty} komplekt</b><p class="small muted">${esc(o.phone||'')} ${o.deadline?'· Muddat: '+esc(o.deadline):''}</p><p>${esc(o.notes||'Izoh yo‘q')}</p><div class="progress"><i style="width:${pct(o.stage)}%"></i></div><b>Joriy bosqich: ${stageLabel(o.stage)}</b></div><h3>Bosqichni yangilash</h3><div class="stagebuttons">${stages.map((s,i)=>`<button class="${i===o.stage?'':'secondary'}" onclick="setStage('${o.id}',${i})">${i+1}. ${s}</button>`).join('')}</div><hr><div class="actions"><button class="secondary" onclick="openOrder('${o.id}');closeDetail()">Tahrirlash</button><button class="danger" onclick="deleteOrder('${o.id}')">Buyurtmani o‘chirish</button></div>`;detailModal.classList.add('show')}
+function closeDetail(){detailModal.classList.remove('show')}
+function setStage(id,n){let o=orders.find(x=>x.id===id);if(o){o.stage=n;persist();openDetail(id)}}
+function deleteOrder(id){if(confirm('Bu buyurtmani butunlay o‘chirasizmi?')){orders=orders.filter(x=>x.id!==id);persist();closeDetail()}}
+function backup(){const blob=new Blob([JSON.stringify({app:'STELLAJ PRO',version:1,exportedAt:new Date().toISOString(),orders},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stellaj-pro-zaxira-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.orders))throw Error();if(confirm('Joriy ma’lumotlar almashtirilsinmi?')){orders=d.orders;persist();alert('Zaxira tiklandi.')}}catch(err){alert('Fayl noto‘g‘ri yoki buzilgan.')}e.target.value=''};r.readAsText(f)}
+function clearAll(){if(confirm('Barcha buyurtmalar o‘chadi. Avval zaxira oldingizmi?')&&confirm('Rostdan ham barcha ma’lumotlarni o‘chirasizmi?')){orders=[];persist()}}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+renderAll();
+</script>
+</body></html>
