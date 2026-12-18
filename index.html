@@ -112,6 +112,23 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
  <div id="detailBody"></div>
 </div></div>
 <script>
+ const $ = id => document.getElementById(id);
+const customer = $('customer');
+const phone = $('phone');
+const qty = $('qty');
+const created = $('created');
+const deadline = $('deadline');
+const notes = $('notes');
+const sActive = $('sActive');
+const sWork = $('sWork');
+const sReady = $('sReady');
+const sLate = $('sLate');
+const attention = $('attention');
+const rTotal = $('rTotal');
+const rDone = $('rDone');
+const detailTitle = $('detailTitle');
+const detailBody = $('detailBody');
+const detailModal = $('detailModal');
 const KEY='stellaj_pro_v1_data';
 const stages=['Buyurtma qabul qilindi','Lazer','List bukish','Svarka','Kraska','Yig‘ish','Topshirishga tayyor','Yakunlandi'];
 let orders=load();
